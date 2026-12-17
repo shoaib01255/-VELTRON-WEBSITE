@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#070b16"><title>VELTRON Admin Dashboard</title><link rel="icon" type="image/png" href="../assets/images/favicon.png"><link rel="stylesheet" href="../assets/css/style.css"></head>
+<body><header><div class="container nav"><a class="brand" href="../index.html"><img class="brand-logo" src="../assets/images/veltron-logo-4k.png" alt="VELTRON logo"><span>VELTRON</span></a><span class="pill">ADMIN DASHBOARD</span><a class="btn ghost" href="../index.html">View website ↗</a></div></header>
+<main class="content"><div class="container admin-wrap">
+<div class="admin-heading"><div><span class="eyebrow">Private workspace</span><h1>Website management</h1><p>Manage visitor messages and publish official project news.</p></div><button class="btn primary" id="refresh-current" type="button">Refresh ↻</button></div>
+<div class="admin-tabs"><button class="admin-tab active" type="button" data-tab="inbox-panel">Message inbox</button><button class="admin-tab" type="button" data-tab="news-panel">Daily News</button></div>
+<section id="inbox-panel" class="admin-panel">
+<h2 class="admin-section-title">Visitor messages</h2><div class="admin-toolbar"><label for="status-filter">Show messages</label><select id="status-filter"><option value="all">All messages</option><option value="new">New</option><option value="read">Read</option><option value="archived">Archived</option></select><span id="admin-status" class="form-status" role="status" aria-live="polite">Loading messages…</span></div><div id="message-list" class="admin-message-list" aria-live="polite"></div>
+</section>
+<section id="news-panel" class="admin-panel" hidden>
+<h2 class="admin-section-title">Daily News manager</h2>
+<div class="callout admin-guidance">Publish factual project announcements, development notes and verified service updates. Do not post unverified claims, investment promises, betting/jackpot promotions or incentives designed to encourage token purchases or trading.</div>
+<form id="news-form" class="admin-news-form">
+<input type="hidden" id="news-id" name="id">
+<div class="form-field"><label for="news-title">News title</label><input id="news-title" name="title" maxlength="120" minlength="4" placeholder="Enter a clear announcement title" required></div>
+<div class="form-field"><label for="news-category">Category</label><select id="news-category" name="category" required><option>Project Update</option><option>Development</option><option>Ecosystem</option><option>Security</option><option>Service Notice</option></select></div>
+<div class="form-field"><label for="news-summary">Short summary</label><textarea id="news-summary" name="summary" rows="2" minlength="10" maxlength="240" placeholder="A short introduction for the news card" required></textarea></div>
+<div class="form-field"><label for="news-content">Full news content</label><textarea id="news-content" name="content" rows="8" minlength="20" maxlength="10000" placeholder="Write the full verified project update" required></textarea></div>
+<div class="form-field"><label for="news-status">Publication status</label><select id="news-status" name="status"><option value="draft">Save as draft</option><option value="published">Publish now</option></select></div>
+<div class="form-actions"><button class="btn primary" id="news-save" type="submit">Save news</button><button class="btn ghost" id="news-reset" type="button">Clear form</button><span id="news-form-status" class="form-status" role="status" aria-live="polite"></span></div>
+</form>
+<div class="admin-toolbar"><label for="news-filter">Show articles</label><select id="news-filter"><option value="all">All articles</option><option value="draft">Drafts</option><option value="published">Published</option><option value="archived">Archived</option></select><span id="news-admin-status" class="form-status" role="status" aria-live="polite">Loading news…</span></div>
+<div id="admin-news-list" class="admin-message-list" aria-live="polite"></div>
+</section>
+</div></main><script src="../assets/js/admin.js"></script></body></html>
