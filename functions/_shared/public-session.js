@@ -1,5 +1,5 @@
 export const PUBLIC_SESSION_COOKIE = "__Host-veltron_session";
-export const PUBLIC_SESSION_IDLE_SECONDS = 10 * 60;
+export const PUBLIC_SESSION_IDLE_SECONDS = 20 * 60;
 
 export function readPublicSessionToken(request) {
   const cookieHeader = request.headers.get("Cookie") || "";
