@@ -45,9 +45,15 @@ The administrator can create, edit, save as draft, publish, archive, restore or 
 5. Confirm it appears on `/news.html` and the Home page latest-news section.
 6. Confirm an unapproved account cannot open `/admin/` or `/api/admin/*`.
 
+## Visual CMS foundation
+- The Home page is marked as CMS page `home`; its existing 26 text fields are bound to the existing Home Manager schema.
+- The public renderer supports structured Home sections after a published document is saved by the Admin Visual Builder.
+- The public CMS API exposes only the published version after migration 0005; before that migration it uses the legacy content reader.
+- Coordinate the Public and Admin changes. Apply `migrations/0005_visual_cms_versions.sql` from the Admin repository exactly once before deploying the versioned Admin API.
+
 ## Important
-- Admin dashboard requires Cloudflare Access, D1 binding, both migrations and the three environment variables above.
-- Existing comments are preserved by migration 0002; their historical email is blank because the previous form did not collect it.
-- The admin inbox is not an email server; replies are sent manually from your mail app.
+- Admin dashboard requires the Admin D1 binding and the three production secrets in the Admin repository.
+- The Public Pages project must bind the same D1 database as `DB`.
+- Existing comments are preserved by migration 0002; the admin inbox is not an email server and replies are sent manually from the administrator's mail app.
 - The website does not publish the token mint address as visible text or embed it in explorer links.
-- The Admin Dashboard manages incoming messages and Daily News. It is not yet a full CMS for changing every website page or logo.
+- The Home Visual Builder is the first structured page rollout. Other page renderers and global branding controls are subsequent steps.
