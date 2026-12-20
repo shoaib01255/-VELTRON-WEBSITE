@@ -164,8 +164,16 @@
       );
 
 
+      // Start the 10-minute idle session clock after successful authentication
+      try {
+        localStorage.setItem("veltron:memberSeen", "1");
+        localStorage.setItem("veltron:lastActivityAt", String(Date.now()));
+      } catch (error) {
+        // The server-side session remains authoritative.
+      }
+
       // Open the main website after successful authentication
-      window.location.assign("home.html");
+      window.location.assign("/home.html");
 
 
     } catch (error) {
