@@ -26,11 +26,66 @@
     return input;
   }
 
+  function safeCssColor(value) {
+    const input=String(value||'').trim();
+    return /^#(?:[0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(input)
+      ? input
+      : '';
+  }
+
   function applySectionStyle(section, props) {
     const top=Math.max(0,Math.min(300,Number(props.paddingTop)||0));
     const bottom=Math.max(0,Math.min(300,Number(props.paddingBottom)||0));
     section.style.paddingTop=top+'px';
     section.style.paddingBottom=bottom+'px';
+
+    const background=safeCssColor(props.backgroundColor);
+    const text=safeCssColor(props.textColor);
+    const alignment=['left','center','right'].includes(props.alignment)?props.alignment:'';
+
+    if(background) section.style.backgroundColor=background;
+    if(text) section.style.color=text;
+    if(alignment) section.style.textAlign=alignment;
+  }
+
+  function applySectionElementStyles(section, props) {
+    const container=section.querySelector('.container');
+    const contentWidth=Number(props.contentWidth);
+    if(container && Number.isFinite(contentWidth) && contentWidth>=320 && contentWidth<=1600) {
+      container.style.maxWidth=contentWidth+'px';
+    }
+
+    const headingSize=Number(props.headingSize);
+    if(Number.isFinite(headingSize) && headingSize>=20 && headingSize<=100) {
+      section.querySelectorAll('h1,h2,h3').forEach(node=>{
+        node.style.fontSize=headingSize+'px';
+      });
+    }
+
+    const bodySize=Number(props.bodySize);
+    if(Number.isFinite(bodySize) && bodySize>=10 && bodySize<=30) {
+      section.querySelectorAll('p,li').forEach(node=>{
+        node.style.fontSize=bodySize+'px';
+      });
+    }
+
+    if(props.cardRadius!==undefined && props.cardRadius!=='') {
+      const radius=Number(props.cardRadius);
+      if(Number.isFinite(radius) && radius>=0 && radius<=48) {
+        section.querySelectorAll('.info-card,.visual-card').forEach(node=>{
+          node.style.borderRadius=radius+'px';
+        });
+      }
+    }
+
+    if(props.gridGap!==undefined && props.gridGap!=='') {
+      const gap=Number(props.gridGap);
+      if(Number.isFinite(gap) && gap>=0 && gap<=60) {
+        section.querySelectorAll('.grid-2,.grid-3,.hero-grid').forEach(node=>{
+          node.style.gap=gap+'px';
+        });
+      }
+    }
   }
 
   function renderHero(props) {
@@ -198,7 +253,9 @@
       const props=sectionData.props && typeof sectionData.props==='object'
         ? sectionData.props
         : {};
-      fragment.append(renderers[sectionData.type](props));
+      const rendered=renderers[sectionData.type](props);
+      applySectionElementStyles(rendered,props);
+      fragment.append(rendered);
     });
 
     main.replaceChildren(fragment);
