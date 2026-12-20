@@ -181,7 +181,7 @@ document.addEventListener('DOMContentLoaded', () => {
       body: "{}"
     }).catch(() => {});
 
-    window.location.replace("/login.html?reason=idle");
+    window.location.replace("/index.html?reason=idle");
   }
 
   async function refreshServerSession() {
