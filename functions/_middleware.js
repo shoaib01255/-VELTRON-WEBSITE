@@ -125,7 +125,7 @@ export async function onRequest(context) {
   }
 
   if (!session) {
-    return redirectTo(context.request, "/login.html?reason=expired");
+    return redirectTo(context.request, "/index.html?reason=expired");
   }
 
   return context.next();
