@@ -92,17 +92,6 @@
       }
     }
   </style>
-  <script>
-    (function () {
-      try {
-        if (localStorage.getItem("veltron:memberSeen") === "1") {
-          window.location.replace("/login.html?reason=expired");
-        }
-      } catch (error) {
-        // Keep the Welcome page available if browser storage is disabled.
-      }
-    })();
-  </script>
 
 </head>
 
