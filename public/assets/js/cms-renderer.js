@@ -82,7 +82,8 @@
     head.append(titleBlock,element('p','',props.description));
 
     const grid=element('div','grid-3');
-    const cards=Array.isArray(props.cards)?props.cards:[];
+    const cards=(Array.isArray(props.cards)?props.cards:[])
+      .filter(cardData=>cardData && typeof cardData==='object' && !Array.isArray(cardData));
     cards.slice(0,24).forEach(cardData=>{
       const card=element('a','info-card');
       card.href=safeHref(cardData.url);
