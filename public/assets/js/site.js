@@ -12,31 +12,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Public member sign-out control.
-  if (links && !links.querySelector('[data-user-logout]')) {
-    const signOut = document.createElement('button');
-    signOut.type = 'button';
-    signOut.className = 'nav-signout';
-    signOut.dataset.userLogout = 'true';
-    signOut.textContent = 'Sign out';
-    signOut.addEventListener('click', async () => {
-      signOut.disabled = true;
-      try {
-        const response = await fetch('/api/auth/logout', {
-          method: 'POST',
-          credentials: 'same-origin',
-          cache: 'no-store'
-        });
-        if (!response.ok) throw new Error('Sign out failed.');
-        window.location.replace('/auth.html');
-      } catch {
-        signOut.disabled = false;
-        signOut.textContent = 'Try sign out again';
-      }
-    });
-    links.append(signOut);
-  }
-
   // Copy buttons
   document.querySelectorAll('[data-copy]').forEach(btn => {
     btn.addEventListener('click', async () => {

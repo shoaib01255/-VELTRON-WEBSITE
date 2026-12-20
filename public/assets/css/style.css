@@ -80,9 +80,3 @@ button:disabled{opacity:.6;cursor:not-allowed;transform:none}
 .admin-guidance{margin:0 0 20px;font-size:13px}
 @media(max-width:850px){.news-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.news-grid{grid-template-columns:1fr}.admin-news-form{padding:16px}}
-
-
-/* Authenticated member navigation */
-.navlinks .nav-signout{border:1px solid rgba(151,180,224,.2);border-radius:8px;background:rgba(17,34,57,.8);color:#b8c7df;padding:7px 10px;font-size:11px;font-weight:700;cursor:pointer}
-.navlinks .nav-signout:hover{border-color:var(--cyan);color:var(--cyan)}
-.navlinks .nav-signout:disabled{opacity:.6;cursor:wait}
