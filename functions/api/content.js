@@ -15,13 +15,12 @@ const allowedPages = new Set([
   "branding", "settings"
 ]);
 
-function parsePublicContent(raw) {
-  if (typeof raw !== "string" || !raw) return {};
-
-  const content = JSON.parse(raw);
+function parsePublicContent(value) {
+  if (typeof value !== "string" || !value) return {};
+  const content = JSON.parse(value);
 
   if (!content || typeof content !== "object" || Array.isArray(content)) {
-    throw new Error("Invalid CMS document.");
+    throw new Error("Invalid CMS content format.");
   }
 
   return content;
@@ -36,30 +35,35 @@ export async function onRequestGet({ request, env }) {
   }
 
   try {
-    const row = await env.DB.prepare(
-      "SELECT published_json, content_json, published_at, updated_at FROM cms_pages WHERE page_key = ?"
-    ).bind(page).first();
+    let row;
+    let versioned = true;
 
-    if (!row) {
-      return json({
-        page,
-        content: {},
-        publishedAt: null,
-        updatedAt: null
-      });
+    try {
+      row = await env.DB.prepare(
+        "SELECT published_json, updated_at, published_at FROM cms_pages WHERE page_key = ?"
+      ).bind(page).first();
+    } catch {
+      // Backward-compatible read before migration 0005 is applied.
+      versioned = false;
+      row = await env.DB.prepare(
+        "SELECT content_json, updated_at FROM cms_pages WHERE page_key = ?"
+      ).bind(page).first();
     }
 
-    // Public visitors must never receive unpublished draft_json.
-    // content_json is retained as a compatibility fallback for older rows
-    // and is also backfilled into published_json by migration 0005.
-    const publishedSource = row.published_json ?? row.content_json ?? "{}";
-    const content = parsePublicContent(publishedSource);
+    if (!row) {
+      return json({ page, content: {}, updatedAt: null, publishedAt: null });
+    }
+
+    // Never expose draft_json through this public endpoint.
+    const content = versioned
+      ? parsePublicContent(row.published_json)
+      : parsePublicContent(row.content_json);
 
     return json({
       page,
       content,
-      publishedAt: row.published_at || null,
-      updatedAt: row.updated_at
+      updatedAt: row.updated_at,
+      publishedAt: row.published_at || null
     });
   } catch {
     return json({ error: "Could not load published CMS content." }, 503);
@@ -67,5 +71,7 @@ export async function onRequestGet({ request, env }) {
 }
 
 export async function onRequest() {
-  return json({ error: "Method not allowed." }, 405, { Allow: "GET" });
+  return json({ error: "Method not allowed." }, 405, {
+    "Allow": "GET"
+  });
 }
