@@ -1,4 +1,3 @@
-
 const ITERATIONS = 100000;
 const HASH_NAME = "pbkdf2_sha256";
 
