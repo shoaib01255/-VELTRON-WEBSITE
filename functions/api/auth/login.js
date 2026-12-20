@@ -2,7 +2,7 @@
 import { verifyPassword } from "../../_shared/password.js";
 
 const SESSION_COOKIE = "__Host-veltron_session";
-const SESSION_DURATION = 7 * 24 * 60 * 60;
+const SESSION_DURATION = 10 * 60;
 const LOGIN_WINDOW = 15 * 60;
 const MAX_ATTEMPTS = 5;
 
