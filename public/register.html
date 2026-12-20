@@ -1,0 +1,153 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#070b16">
+  <meta name="description" content="Create your VELTRON member account.">
+
+  <title>Registration | VELTRON</title>
+
+  <link rel="icon" type="image/png" href="assets/images/favicon.png">
+  <link rel="stylesheet" href="assets/css/auth.css">
+</head>
+
+<body class="auth-page">
+
+  <main class="auth-container">
+
+    <a class="auth-brand" href="index.html">
+      <img src="assets/images/veltron-logo-4k.png" alt="VELTRON Logo">
+      <span>VELTRON</span>
+    </a>
+
+    <section class="auth-card">
+
+      <div class="auth-heading">
+        <span class="auth-eyebrow">JOIN THE ECOSYSTEM</span>
+        <h1>Create Your Account</h1>
+        <p>Register to access the VELTRON ecosystem.</p>
+      </div>
+
+      <form id="registration-form">
+
+        <div class="form-group">
+          <label for="full-name">Full Name</label>
+          <input
+            type="text"
+            id="full-name"
+            name="fullName"
+            placeholder="Enter your full name"
+            minlength="2"
+            maxlength="80"
+            autocomplete="name"
+            required
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="username">Username</label>
+          <input
+            type="text"
+            id="username"
+            name="username"
+            placeholder="Choose a username"
+            minlength="3"
+            maxlength="24"
+            pattern="[A-Za-z0-9_]+"
+            autocomplete="username"
+            required
+          >
+          <small>Use 3–24 letters, numbers or underscores.</small>
+        </div>
+
+        <div class="form-group">
+          <label for="email">Email Address</label>
+          <input
+            type="email"
+            id="email"
+            name="email"
+            placeholder="Enter your email address"
+            maxlength="254"
+            autocomplete="email"
+            required
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input
+            type="password"
+            id="password"
+            name="password"
+            placeholder="Create a password"
+            minlength="12"
+            maxlength="128"
+            autocomplete="new-password"
+            required
+          >
+          <small>Use at least 12 characters.</small>
+        </div>
+
+        <div class="form-group">
+          <label for="confirm-password">Confirm Password</label>
+          <input
+            type="password"
+            id="confirm-password"
+            name="confirmPassword"
+            placeholder="Enter your password again"
+            minlength="12"
+            maxlength="128"
+            autocomplete="new-password"
+            required
+          >
+        </div>
+
+        <div class="terms-group">
+          <input
+            type="checkbox"
+            id="terms-accepted"
+            name="termsAccepted"
+            required
+          >
+
+          <label for="terms-accepted">
+            I agree to the VELTRON Terms of Service and Privacy Policy.
+          </label>
+        </div>
+
+        <div
+          id="registration-status"
+          class="auth-status"
+          role="status"
+          aria-live="polite"
+        ></div>
+
+        <button type="submit" id="register-button" class="auth-button">
+          Create Account
+        </button>
+
+      </form>
+
+      <div class="auth-switch">
+        Already have an account?
+        <a href="login.html">Login</a>
+      </div>
+
+    </section>
+
+    <a class="back-link" href="index.html">
+      ← Back to Welcome Page
+    </a>
+
+    <footer class="auth-footer">
+      © 2026 VELTRON. All rights reserved.
+    </footer>
+
+  </main>
+
+  <script src="assets/js/register.js"></script>
+
+</body>
+</html>
