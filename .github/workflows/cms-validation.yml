@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - feature/visual-builder-foundation
+      - feature/public-user-auth
   pull_request:
     branches:
       - main

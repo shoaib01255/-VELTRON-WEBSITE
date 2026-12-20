@@ -57,3 +57,18 @@ The administrator can create, edit, save as draft, publish, archive, restore or 
 - Existing comments are preserved by migration 0002; the admin inbox is not an email server and replies are sent manually from the administrator's mail app.
 - The website does not publish the token mint address as visible text or embed it in explorer links.
 - The Home Visual Builder is the first structured page rollout. Other page renderers and global branding controls are subsequent steps.
+
+
+## Public member registration and sign-in
+
+The website entry point sends signed-out visitors to `/auth.html`, where they can register or log in. The existing Home page and other site pages remain in place and require a valid member session. After registration, members must sign in separately.
+
+The public account API is implemented in `functions/api/auth/`. It stores full name, username, email, consent version/time, account status, password hash and salt, session-token hashes, and successful login timestamps in the shared D1 database. The Admin Control Center reads only non-secret account metadata and login history.
+
+**Database dependency:** apply `migrations/0006_public_user_accounts.sql` from the Admin Control Center repository exactly once to the same `veltron-db`, after migration 0005 and before deploying this public authentication branch. Keep the `DB` binding pointed at the shared database.
+
+**Cloudflare secret:** set `PUBLIC_AUTH_SECRET` as a Production Secret in the Public Website Pages project. It must be a newly generated random value with at least 32 characters. Add a separate Preview Secret only when preview deployments need live authentication. Never put this secret in source control or reuse the Admin session secret.
+
+Passwords are never stored in plaintext. Each password is processed with PBKDF2-HMAC-SHA-256 using a unique random salt and stored work factor. Authentication uses an HttpOnly, Secure, SameSite cookie with a random token whose hash alone is stored in D1. Sign-in and registration endpoints enforce same-origin requests and rate limits. The existing Cloudflare Access protection for the legacy `/admin` paths is preserved; a public member session cannot access Admin routes.
+
+The first release does not include email verification or password-reset email delivery. Those features require a configured email provider and a separate reviewed release. The Terms of Use and Privacy Policy pages included in this branch are initial drafts and should be reviewed by the site operator before public registration is enabled.

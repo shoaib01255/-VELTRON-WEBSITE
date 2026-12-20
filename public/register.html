@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#070b16">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Create Account | VELTRON</title>
+  <link rel="icon" type="image/png" href="assets/images/favicon.png">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/auth.css">
+</head>
+<body class="auth-page">
+  <main class="auth-shell">
+    <section class="auth-card auth-register-card">
+      <a class="auth-brand" href="/auth.html">
+        <img src="assets/images/veltron-logo-4k.png" alt="VELTRON logo">
+        <span>VELTRON</span>
+      </a>
+      <span class="eyebrow">NEW MEMBER REGISTRATION</span>
+      <h1>Create your <span>account.</span></h1>
+      <p class="auth-lead">Complete the form below. After registration, return to the login page to sign in.</p>
+      <form id="register-form" class="auth-form" autocomplete="on">
+        <label for="register-full-name">Full name</label>
+        <input id="register-full-name" name="fullName" type="text" minlength="2" maxlength="100" autocomplete="name" required placeholder="Enter your full name">
+        <label for="register-username">Username</label>
+        <input id="register-username" name="username" type="text" minlength="3" maxlength="32" pattern="[A-Za-z0-9._-]{3,32}" autocomplete="username" required placeholder="Choose a username">
+        <small class="auth-help">Use 3–32 letters, numbers, dots, underscores or hyphens.</small>
+        <label for="register-email">Email address</label>
+        <input id="register-email" name="email" type="email" maxlength="254" autocomplete="email" required placeholder="you@example.com">
+        <label for="register-password">Password</label>
+        <input id="register-password" name="password" type="password" minlength="12" maxlength="128" autocomplete="new-password" required placeholder="Create a password">
+        <small class="auth-help">Use at least 12 characters. Do not reuse a password from another account.</small>
+        <label for="register-confirm-password">Confirm password</label>
+        <input id="register-confirm-password" name="confirmPassword" type="password" minlength="12" maxlength="128" autocomplete="new-password" required placeholder="Enter the same password again">
+        <label class="auth-consent" for="register-terms">
+          <input id="register-terms" name="termsAccepted" type="checkbox" required>
+          <span>I have read and agree to the <a href="/terms.html" target="_blank" rel="noopener">Terms of Use</a> and <a href="/privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</span>
+        </label>
+        <button class="btn primary auth-submit" id="register-submit" type="submit">Register account <span>→</span></button>
+        <p id="register-status" class="auth-status" role="status" aria-live="polite"></p>
+      </form>
+      <div class="auth-switch">Already registered? <a href="/login.html">Log in</a></div>
+      <div class="auth-switch"><a href="/auth.html">← Back to member access</a></div>
+      <p class="auth-security-note">Your password is stored as a one-way salted hash. Website administrators cannot view your original password.</p>
+    </section>
+    <footer class="auth-footer">© 2026 VELTRON · <a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a></footer>
+  </main>
+  <script src="assets/js/auth.js"></script>
+</body>
+</html>
