@@ -72,6 +72,11 @@ export function isUserAuthConfigured(env) {
 }
 
 export async function hashPassword(password, saltBytes, iterations = PASSWORD_ITERATIONS) {
+  const safeIterations = Number.isSafeInteger(iterations) &&
+    iterations >= PASSWORD_ITERATIONS &&
+    iterations <= 1000000
+    ? iterations
+    : PASSWORD_ITERATIONS;
   const material = await crypto.subtle.importKey(
     "raw",
     encoder.encode(password),
@@ -83,7 +88,7 @@ export async function hashPassword(password, saltBytes, iterations = PASSWORD_IT
     {
       name: "PBKDF2",
       salt: saltBytes,
-      iterations,
+      iterations: safeIterations,
       hash: "SHA-256"
     },
     material,
