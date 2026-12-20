@@ -1,4 +1,3 @@
-
 (() => {
   "use strict";
 
@@ -9,7 +8,67 @@
   if (!form || !statusBox || !submitButton) {
     return;
   }
+// VELTRON Notification Permission
 
+const notificationConsent =
+  document.getElementById("notification-consent");
+
+const notificationPermissionStatus =
+  document.getElementById("notification-permission-status");
+
+if (notificationConsent) {
+
+  notificationConsent.addEventListener("change", async () => {
+
+    if (!notificationConsent.checked) {
+      notificationPermissionStatus.textContent = "";
+      return;
+    }
+
+    if (!("Notification" in window)) {
+      notificationConsent.checked = false;
+
+      notificationPermissionStatus.textContent =
+        "Notifications are not supported by this browser.";
+
+      return;
+    }
+
+    try {
+
+      let permission = Notification.permission;
+
+      if (permission === "default") {
+        permission = await Notification.requestPermission();
+      }
+
+      if (permission === "granted") {
+
+        notificationPermissionStatus.textContent =
+          "VELTRON notification permission granted.";
+
+      } else {
+
+        notificationConsent.checked = false;
+
+        notificationPermissionStatus.textContent =
+          "Notification permission was not granted. You can still register.";
+
+      }
+
+    } catch (error) {
+
+      notificationConsent.checked = false;
+
+      notificationPermissionStatus.textContent =
+        "Unable to enable notifications in this browser.";
+
+    }
+
+  });
+
+}
+  
   function showMessage(message, type) {
     statusBox.textContent = message;
     statusBox.className = "auth-status " + type;
