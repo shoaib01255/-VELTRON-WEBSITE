@@ -1,4 +1,3 @@
-
 import { hashPassword } from "../../_shared/password.js";
 
 function jsonResponse(data, status = 200) {
