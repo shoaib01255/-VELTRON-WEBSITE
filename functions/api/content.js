@@ -42,8 +42,13 @@ export async function onRequestGet({ request, env }) {
       row = await env.DB.prepare(
         "SELECT published_json, updated_at, published_at FROM cms_pages WHERE page_key = ?"
       ).bind(page).first();
-    } catch {
-      // Backward-compatible read before migration 0005 is applied.
+    } catch (error) {
+      const message = String(error?.message || error);
+      if (!/no such column.*published_json|published_json.*no such column/i.test(message)) {
+        throw error;
+      }
+
+      // Temporary compatibility for environments where migration 0005 is not yet applied.
       versioned = false;
       row = await env.DB.prepare(
         "SELECT content_json, updated_at FROM cms_pages WHERE page_key = ?"
