@@ -94,6 +94,15 @@ document.addEventListener('DOMContentLoaded', () => {
       const result = await response.json();
       const content = result.content || {};
 
+      const structuredRendered =
+        window.VELTRON_CMS_RENDERER &&
+        window.VELTRON_CMS_RENDERER.render(page, content);
+
+      if (structuredRendered) {
+        console.info('VELTRON structured CMS rendered:', page);
+        return;
+      }
+
       document.querySelectorAll('[data-cms-field]').forEach(element => {
         const key = element.dataset.cmsField;
 
