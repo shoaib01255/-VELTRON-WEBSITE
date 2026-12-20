@@ -86,7 +86,6 @@ function isStaticAsset(path) {
 
 function isPublicAuthPath(path) {
   return [
-    "/",
     "/auth.html",
     "/login.html",
     "/register.html",
@@ -149,6 +148,7 @@ export async function onRequest(context) {
   if (isStaticAsset(path) || path.startsWith("/api/auth/")) return context.next();
 
   if (!isUserAuthConfigured(context.env)) {
+    if (path === "/") return redirect("/auth.html");
     if (isPublicAuthPath(path)) return context.next();
     return json({ error: "Public user authentication is not configured." }, 503);
   }
