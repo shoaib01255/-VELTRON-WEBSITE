@@ -1,5 +1,5 @@
 
-const PASSWORD_ITERATIONS = 600000;
+import { hashPassword } from "../../_shared/password.js";
 
 function jsonResponse(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -12,52 +12,6 @@ function jsonResponse(data, status = 200) {
   });
 }
 
-function base64Url(bytes) {
-  let binary = "";
-
-  for (const byte of bytes) {
-    binary += String.fromCharCode(byte);
-  }
-
-  return btoa(binary)
-    .replace(/\+/g, "-")
-    .replace(/\//g, "_")
-    .replace(/=+$/g, "");
-}
-
-async function hashPassword(password) {
-  const encoder = new TextEncoder();
-  const salt = crypto.getRandomValues(new Uint8Array(16));
-
-  const key = await crypto.subtle.importKey(
-    "raw",
-    encoder.encode(password),
-    "PBKDF2",
-    false,
-    ["deriveBits"]
-  );
-
-  const derivedBits = await crypto.subtle.deriveBits(
-    {
-      name: "PBKDF2",
-      hash: "SHA-256",
-      salt,
-      iterations: PASSWORD_ITERATIONS
-    },
-    key,
-    256
-  );
-
-  const derivedHash = new Uint8Array(derivedBits);
-
-  return [
-    "pbkdf2_sha256",
-    PASSWORD_ITERATIONS,
-    base64Url(salt),
-    base64Url(derivedHash)
-  ].join("$");
-}
-
 function errorResponse(code, message, status) {
   return jsonResponse({
     ok: false,
@@ -67,17 +21,31 @@ function errorResponse(code, message, status) {
 }
 
 export async function onRequestPost({ request, env }) {
+  let username = "";
+  let email = "";
+
   try {
-    // Check database configuration.
+    // Database and secret configuration
     if (!env.DB) {
       return errorResponse(
         "SERVICE_UNAVAILABLE",
-        "Registration service is not configured.",
+        "Database is not configured.",
         503
       );
     }
 
-    // Accept same-origin requests only.
+    if (
+      typeof env.PASSWORD_PEPPER !== "string" ||
+      new TextEncoder().encode(env.PASSWORD_PEPPER).length < 32
+    ) {
+      return errorResponse(
+        "SERVICE_UNAVAILABLE",
+        "Password security is not configured.",
+        503
+      );
+    }
+
+    // Same-origin protection
     const expectedOrigin = new URL(request.url).origin;
     const origin = request.headers.get("Origin");
     const fetchSite = request.headers.get("Sec-Fetch-Site");
@@ -93,7 +61,7 @@ export async function onRequestPost({ request, env }) {
       );
     }
 
-    // Require JSON.
+    // JSON content only
     const contentType = request.headers.get("Content-Type") || "";
 
     if (!contentType.toLowerCase().startsWith("application/json")) {
@@ -104,14 +72,13 @@ export async function onRequestPost({ request, env }) {
       );
     }
 
-    // Limit the request body.
+    // Request size limit
     const rawBody = await request.text();
-    const bodySize = new TextEncoder().encode(rawBody).byteLength;
 
-    if (bodySize > 8192) {
+    if (new TextEncoder().encode(rawBody).length > 8192) {
       return errorResponse(
         "REQUEST_TOO_LARGE",
-        "Request body is too large.",
+        "Request is too large.",
         413
       );
     }
@@ -123,20 +90,19 @@ export async function onRequestPost({ request, env }) {
     } catch {
       return errorResponse(
         "INVALID_JSON",
-        "Invalid JSON request.",
+        "Invalid JSON data.",
         400
       );
     }
 
     if (!data || typeof data !== "object" || Array.isArray(data)) {
       return errorResponse(
-        "INVALID_DATA",
-        "Invalid registration data.",
+        "VALIDATION_ERROR",
+        "Invalid registration information.",
         400
       );
     }
 
-    // Validate input types.
     if (
       typeof data.fullName !== "string" ||
       typeof data.username !== "string" ||
@@ -145,24 +111,23 @@ export async function onRequestPost({ request, env }) {
     ) {
       return errorResponse(
         "VALIDATION_ERROR",
-        "Please provide all required fields.",
+        "All required fields must be provided.",
         400
       );
     }
 
-    // Normalize input.
+    // Normalize information
     const fullName = data.fullName
       .normalize("NFC")
       .trim()
       .replace(/\s+/g, " ");
 
-    const username = data.username.trim();
-
-    const email = data.email.trim().toLowerCase();
+    username = data.username.trim();
+    email = data.email.trim().toLowerCase();
 
     const password = data.password;
 
-    // Validate full name.
+    // Validate full name
     const nameLength = Array.from(fullName).length;
 
     if (
@@ -177,7 +142,7 @@ export async function onRequestPost({ request, env }) {
       );
     }
 
-    // Validate username.
+    // Validate username
     if (!/^[A-Za-z0-9_]{3,24}$/.test(username)) {
       return errorResponse(
         "VALIDATION_ERROR",
@@ -186,21 +151,22 @@ export async function onRequestPost({ request, env }) {
       );
     }
 
-    // Validate email.
+    // Validate email
     if (
       email.length > 254 ||
       !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)
     ) {
       return errorResponse(
         "VALIDATION_ERROR",
-        "Please enter a valid email address.",
+        "Enter a valid email address.",
         400
       );
     }
 
-    // Validate password.
+    // Validate password
     const passwordLength = Array.from(password).length;
-    const passwordBytes = new TextEncoder().encode(password).byteLength;
+    const passwordBytes =
+      new TextEncoder().encode(password).length;
 
     if (
       passwordLength < 12 ||
@@ -214,16 +180,16 @@ export async function onRequestPost({ request, env }) {
       );
     }
 
-    // Validate terms acceptance on the server.
+    // Require terms acceptance
     if (data.termsAccepted !== true) {
       return errorResponse(
         "TERMS_REQUIRED",
-        "You must accept the terms before registering.",
+        "Accept the terms before registering.",
         400
       );
     }
 
-    // Check duplicate username.
+    // Check existing username
     const existingUsername = await env.DB
       .prepare(
         "SELECT id FROM public_users WHERE username = ? LIMIT 1"
@@ -239,7 +205,7 @@ export async function onRequestPost({ request, env }) {
       );
     }
 
-    // Check duplicate email.
+    // Check existing email
     const existingEmail = await env.DB
       .prepare(
         "SELECT id FROM public_users WHERE email = ? LIMIT 1"
@@ -250,19 +216,22 @@ export async function onRequestPost({ request, env }) {
     if (existingEmail) {
       return errorResponse(
         "EMAIL_TAKEN",
-        "This email address is already registered.",
+        "This email is already registered.",
         409
       );
     }
 
-    // Hash the password.
-    const passwordHash = await hashPassword(password);
+    // Hash password
+    const passwordHash = await hashPassword(
+      password,
+      env.PASSWORD_PEPPER
+    );
 
     const userId = crypto.randomUUID();
     const activityId = crypto.randomUUID();
     const now = new Date().toISOString();
 
-    // Insert user and registration history atomically.
+    // Insert user
     const insertUser = env.DB
       .prepare(`
         INSERT INTO public_users (
@@ -287,6 +256,7 @@ export async function onRequestPost({ request, env }) {
         now
       );
 
+    // Insert registration history
     const insertActivity = env.DB
       .prepare(`
         INSERT INTO public_user_activity (
@@ -303,6 +273,7 @@ export async function onRequestPost({ request, env }) {
         now
       );
 
+    // Execute both operations atomically
     await env.DB.batch([
       insertUser,
       insertActivity
@@ -314,78 +285,31 @@ export async function onRequestPost({ request, env }) {
     }, 201);
 
   } catch (error) {
-    // Handle simultaneous duplicate registration attempts.
-    try {
-      if (env.DB) {
-        const body = await errorContext(request);
+    const message = String(error?.message || "");
 
-        if (body.username) {
-          const duplicate = await env.DB
-            .prepare(
-              "SELECT id FROM public_users WHERE username = ? LIMIT 1"
-            )
-            .bind(body.username)
-            .first();
-
-          if (duplicate) {
-            return errorResponse(
-              "USERNAME_TAKEN",
-              "This username is already registered.",
-              409
-            );
-          }
-        }
-
-        if (body.email) {
-          const duplicate = await env.DB
-            .prepare(
-              "SELECT id FROM public_users WHERE email = ? LIMIT 1"
-            )
-            .bind(body.email)
-            .first();
-
-          if (duplicate) {
-            return errorResponse(
-              "EMAIL_TAKEN",
-              "This email address is already registered.",
-              409
-            );
-          }
-        }
-      }
-    } catch {
-      // Continue to generic error response.
+    // Handle simultaneous duplicate requests
+    if (message.includes("public_users.username")) {
+      return errorResponse(
+        "USERNAME_TAKEN",
+        "This username is already registered.",
+        409
+      );
     }
 
-    console.error("Registration API failed:", error);
+    if (message.includes("public_users.email")) {
+      return errorResponse(
+        "EMAIL_TAKEN",
+        "This email is already registered.",
+        409
+      );
+    }
+
+    console.error("Registration API error:", error);
 
     return errorResponse(
       "REGISTRATION_FAILED",
-      "Registration could not be completed. Please try again.",
+      "Registration could not be completed.",
       500
     );
-  }
-}
-
-// This helper is not used to log or store request data.
-// It is used only for duplicate checking after a database race.
-async function errorContext(request) {
-  const raw = await request.clone().text();
-
-  try {
-    const data = JSON.parse(raw);
-
-    return {
-      username:
-        typeof data.username === "string"
-          ? data.username.trim()
-          : "",
-      email:
-        typeof data.email === "string"
-          ? data.email.trim().toLowerCase()
-          : ""
-    };
-  } catch {
-    return {};
   }
 }
