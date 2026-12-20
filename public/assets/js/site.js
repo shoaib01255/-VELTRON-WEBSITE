@@ -135,7 +135,7 @@ document.addEventListener('DOMContentLoaded', () => {
 (() => {
   "use strict";
 
-  const IDLE_LIMIT_MS = 10 * 60 * 1000;
+  const IDLE_LIMIT_MS = 20 * 60 * 1000;
   const HEARTBEAT_INTERVAL_MS = 15 * 1000;
   const ACTIVITY_KEY = "veltron:lastActivityAt";
   const MEMBER_KEY = "veltron:memberSeen";
