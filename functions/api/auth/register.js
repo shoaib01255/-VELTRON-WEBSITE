@@ -64,6 +64,22 @@ export async function onRequestPost({ request, env }) {
   }
   if (!rate.allowed) return json({ error: "Too many registration attempts. Try again later." }, 429);
 
+  // A username must not collide with another account's email (or vice versa),
+  // because either value is accepted as a login identifier.
+  try {
+    const collision = await env.DB.prepare(`
+      SELECT id
+      FROM public_users
+      WHERE username IN (?, ?) OR email IN (?, ?)
+      LIMIT 1
+    `).bind(username, email, username, email).first();
+    if (collision) {
+      return json({ error: "That username or email address is already in use." }, 409);
+    }
+  } catch {
+    return json({ error: "Could not check account availability. Please try again." }, 503);
+  }
+
   const now = new Date().toISOString();
   const id = crypto.randomUUID();
   let passwordRecord;
