@@ -1,0 +1,24 @@
+
+{
+  "id": "/",
+  "name": "VELTRON",
+  "short_name": "VELTRON",
+  "description": "Official VELTRON website and member notifications.",
+  "start_url": "/home.html",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#070b16",
+  "theme_color": "#070b16",
+  "icons": [
+    {
+      "src": "/assets/images/veltron-logo-4k.png",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/images/favicon.png",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
