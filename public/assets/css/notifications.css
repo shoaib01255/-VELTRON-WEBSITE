@@ -1,0 +1,94 @@
+/* =========================================
+   VELTRON NOTIFICATION BELL
+========================================= */
+
+.notification-bell {
+  position: relative;
+  flex: 0 0 auto;
+
+  width: 42px;
+  height: 42px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  margin-left: 12px;
+  padding: 0;
+
+  color: #eaf0ff;
+  background: rgba(255,255,255,.04);
+
+  border: 1px solid rgba(255,255,255,.16);
+  border-radius: 12px;
+
+  cursor: pointer;
+
+  appearance: none;
+
+  transition:
+    background .2s ease,
+    border-color .2s ease,
+    transform .2s ease;
+}
+
+.notification-bell:hover {
+  background: rgba(255,255,255,.10);
+  border-color: rgba(255,255,255,.32);
+}
+
+.notification-bell:active {
+  transform: scale(.96);
+}
+
+.notification-bell:focus-visible {
+  outline: 2px solid #8bb7ff;
+  outline-offset: 3px;
+}
+
+.notification-bell svg {
+  display: block;
+  flex: 0 0 auto;
+}
+
+
+/* Notification Count */
+
+.notification-count {
+  position: absolute;
+
+  top: -6px;
+  right: -6px;
+
+  min-width: 18px;
+  height: 18px;
+
+  padding: 0 4px;
+
+  display: grid;
+  place-items: center;
+
+  color: #ffffff;
+  background: #e34b61;
+
+  border: 2px solid #070b16;
+  border-radius: 20px;
+
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.notification-count[hidden] {
+  display: none;
+}
+
+
+/* Mobile Header Compatibility */
+
+@media (max-width: 768px) {
+  .notification-bell {
+    width: 40px;
+    height: 40px;
+    margin-left: 8px;
+  }
+}
