@@ -250,8 +250,13 @@ export async function onRequestPost({ request, env }) {
     if (identifier.includes("@")) {
       user = await env.DB
         .prepare(`
-          SELECT id, full_name, password_hash, status
-          FROM public_users
+         SELECT
+  id,
+  full_name,
+  password_hash,
+  status,
+  notification_consent
+FROM public_users
           WHERE email = ? COLLATE NOCASE
           LIMIT 1
         `)
@@ -260,8 +265,13 @@ export async function onRequestPost({ request, env }) {
     } else {
       user = await env.DB
         .prepare(`
-          SELECT id, full_name, password_hash, status
-          FROM public_users
+         SELECT
+  id,
+  full_name,
+  password_hash,
+  status,
+  notification_consent
+FROM public_users
           WHERE username = ? COLLATE NOCASE
           LIMIT 1
         `)
