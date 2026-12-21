@@ -4,22 +4,31 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#070b16">
+
 <meta name="description" content="VELTRON — vision, token details, ecosystem plans and official resources.">
 
 <title>Home | VELTRON</title>
 
 <link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/notifications.css">
 <link rel="icon" type="image/png" href="assets/images/favicon.png">
 
 </head>
 
 <body data-cms-page="home">
 
+<!-- HEADER -->
+
 <header>
 <div class="container nav">
 
 <a class="brand" href="home.html">
-<img class="brand-logo" src="assets/images/veltron-logo-4k.png" alt="VELTRON logo" loading="lazy">
+<img
+  class="brand-logo"
+  src="assets/images/veltron-logo-4k.png"
+  alt="VELTRON logo"
+  loading="lazy"
+>
 <span>VELTRON</span>
 </a>
 
@@ -43,17 +52,23 @@
 
 </nav>
 
-<a class="nav-cta" href="explorer.html">View on Solana ↗</a>
+<!-- EXISTING SOLANA BUTTON -->
 
-<a class="nav-cta" href="explorer.html">View on Solana ↗</a>
+<a class="nav-cta" href="explorer.html">
+View on Solana ↗
+</a>
 
 <!-- VELTRON NOTIFICATION BELL -->
+
 <button
+  id="notification-bell"
   class="notification-bell"
   type="button"
   aria-label="Notifications"
   title="Notifications"
+  aria-expanded="false"
 >
+
   <svg
     viewBox="0 0 24 24"
     width="22"
@@ -65,20 +80,32 @@
     stroke-linejoin="round"
     aria-hidden="true"
   >
+
     <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
+
     <path d="M10 21h4"/>
+
   </svg>
 
   <span class="notification-count" hidden>0</span>
+
 </button>
 
-<button class="menu-btn" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+<!-- MOBILE MENU -->
 
-<button class="menu-btn" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+<button
+  class="menu-btn"
+  aria-label="Toggle navigation"
+  aria-expanded="false"
+>
+  ☰
+</button>
 
 </div>
 </header>
 
+
+<!-- MAIN CONTENT -->
 
 <main>
 
@@ -120,9 +147,9 @@ View token details
 <div class="hero-logo-wrap">
 
 <img
-class="hero-logo"
-src="assets/images/veltron-logo-4k.png"
-alt="VELTRON official logo"
+  class="hero-logo"
+  src="assets/images/veltron-logo-4k.png"
+  alt="VELTRON official logo"
 >
 
 </div>
@@ -314,10 +341,10 @@ On-chain facts should be independently verifiable. Proposed features should be c
 <a class="brand" href="home.html">
 
 <img
-class="brand-logo"
-src="assets/images/veltron-logo-4k.png"
-alt="VELTRON logo"
-loading="lazy"
+  class="brand-logo"
+  src="assets/images/veltron-logo-4k.png"
+  alt="VELTRON logo"
+  loading="lazy"
 >
 
 <span>VELTRON</span>
