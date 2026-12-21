@@ -126,14 +126,23 @@ document.addEventListener('DOMContentLoaded', () => {
     count.hidden = items.length === 0;
   }
 
+  
   // =====================================
-  // CREATE NOTIFICATION CARD
+  // CREATE CLICKABLE NOTIFICATION CARD
   // =====================================
 
   function createCard(item) {
-    const card = document.createElement('article');
+    const card = document.createElement('a');
+
+    card.href =
+      'notification.html?id=' +
+      encodeURIComponent(item.id);
 
     card.className = 'notification-card unread';
+
+    card.style.display = 'block';
+    card.style.color = 'inherit';
+    card.style.textDecoration = 'none';
 
     const top = document.createElement('div');
     top.className = 'notification-card-top';
@@ -163,22 +172,17 @@ document.addEventListener('DOMContentLoaded', () => {
     expiry.textContent =
       'Expires: ' + formatDate(item.expire_at);
 
-    const markRead = document.createElement('button');
+    const readMore = document.createElement('span');
 
-    markRead.type = 'button';
-    markRead.className = 'notification-mark-read';
-    markRead.textContent = 'Mark as read';
-
-    markRead.addEventListener('click', () => {
-      markNotificationRead(item.id);
-    });
+    readMore.className = 'notification-mark-read';
+    readMore.textContent = 'Read full notification →';
 
     card.append(
       top,
       date,
       message,
       expiry,
-      markRead
+      readMore
     );
 
     return card;
