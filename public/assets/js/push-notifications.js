@@ -10,6 +10,8 @@
   const SERVICE_WORKER_SCOPE = "/";
 
   const CONFIG_URL = "/api/push/config";
+  const SUBSCRIBE_URL = "/api/push/subscribe";
+  const UNSUBSCRIBE_URL = "/api/push/unsubscribe";
 
   // =====================================
   // CHECK BROWSER SUPPORT
@@ -36,9 +38,7 @@
     const padding =
       "=".repeat((4 - (base64String.length % 4)) % 4);
 
-    const base64 = (
-      base64String + padding
-    )
+    const base64 = (base64String + padding)
       .replace(/-/g, "+")
       .replace(/_/g, "/");
 
@@ -80,7 +80,8 @@
       typeof result.publicKey !== "string"
     ) {
       throw new Error(
-        result?.error || "Unable to load VELTRON Push configuration."
+        result?.error ||
+        "Unable to load VELTRON Push configuration."
       );
     }
 
@@ -129,19 +130,15 @@
       );
     }
 
-    // Get VAPID public key.
     const applicationServerKey =
       await getPublicVapidKey();
 
-    // Register Service Worker.
     const registration =
       await registerServiceWorker();
 
-    // Check existing subscription.
     let subscription =
       await registration.pushManager.getSubscription();
 
-    // Create a new subscription when needed.
     if (!subscription) {
       subscription =
         await registration.pushManager.subscribe({
@@ -156,8 +153,79 @@
       );
     }
 
-    // Return subscription data for the backend.
     return subscription.toJSON();
+  }
+
+  // =====================================
+  // SAVE SUBSCRIPTION TO USER ACCOUNT
+  // =====================================
+
+  async function syncSubscription() {
+    if (!isSupported()) {
+      throw new Error(
+        "Web Push is not supported by this browser."
+      );
+    }
+
+    if (Notification.permission !== "granted") {
+      return {
+        ok: false,
+        skipped: true,
+        message: "Notification permission is not granted."
+      };
+    }
+
+    const registration =
+      await navigator.serviceWorker.getRegistration(
+        SERVICE_WORKER_SCOPE
+      );
+
+    if (!registration) {
+      return {
+        ok: false,
+        skipped: true,
+        message: "Service Worker is not registered."
+      };
+    }
+
+    const subscription =
+      await registration.pushManager.getSubscription();
+
+    if (!subscription) {
+      return {
+        ok: false,
+        skipped: true,
+        message: "No Push Subscription exists."
+      };
+    }
+
+    const response = await fetch(SUBSCRIBE_URL, {
+      method: "POST",
+      credentials: "same-origin",
+      cache: "no-store",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json"
+      },
+      body: JSON.stringify({
+        subscription: subscription.toJSON()
+      })
+    });
+
+    const result =
+      await response.json().catch(() => null);
+
+    if (!response.ok || !result || result.ok !== true) {
+      throw new Error(
+        result?.error ||
+        "Could not save the Push Subscription."
+      );
+    }
+
+    return {
+      ok: true,
+      message: "Push Subscription saved successfully."
+    };
   }
 
   // =====================================
@@ -185,7 +253,45 @@
       return false;
     }
 
-    return await subscription.unsubscribe();
+    const endpoint = subscription.endpoint;
+
+    let serverError = null;
+
+    try {
+      const response = await fetch(UNSUBSCRIBE_URL, {
+        method: "POST",
+        credentials: "same-origin",
+        cache: "no-store",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json"
+        },
+        body: JSON.stringify({ endpoint })
+      });
+
+      const result =
+        await response.json().catch(() => null);
+
+      if (!response.ok || !result || result.ok !== true) {
+        serverError = new Error(
+          result?.error ||
+          "Could not update the server subscription."
+        );
+      }
+
+    } catch (error) {
+      serverError = error;
+    }
+
+    // Always attempt to disable the local subscription.
+    const unsubscribed =
+      await subscription.unsubscribe();
+
+    if (serverError) {
+      throw serverError;
+    }
+
+    return unsubscribed;
   }
 
   // =====================================
@@ -193,15 +299,11 @@
   // =====================================
 
   window.VELTRON_PUSH = Object.freeze({
-
     isSupported,
-
     registerServiceWorker,
-
     createSubscription,
-
+    syncSubscription,
     removeSubscription
-
   });
 
 })();
