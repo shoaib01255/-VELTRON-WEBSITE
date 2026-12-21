@@ -58,39 +58,79 @@
 View on Solana ↗
 </a>
 
-<!-- VELTRON NOTIFICATION BELL -->
+<!-- VELTRON NOTIFICATION AREA -->
+<div class="notification-area">
 
-<button
-  id="notification-bell"
-  class="notification-bell"
-  type="button"
-  aria-label="Notifications"
-  title="Notifications"
-  aria-expanded="false"
->
+  <!-- NOTIFICATION BELL -->
+  <button
+    id="notification-bell"
+    class="notification-bell"
+    type="button"
+    aria-label="Notifications"
+    aria-controls="notification-panel"
+    aria-expanded="false"
+    title="Notifications"
+  >
+    <svg
+      viewBox="0 0 24 24"
+      width="22"
+      height="22"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.8"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
+      <path d="M10 21h4"/>
+    </svg>
 
-  <svg
-    viewBox="0 0 24 24"
-    width="22"
-    height="22"
-    fill="none"
-    stroke="currentColor"
-    stroke-width="1.8"
-    stroke-linecap="round"
-    stroke-linejoin="round"
-    aria-hidden="true"
+    <span class="notification-count" hidden>0</span>
+  </button>
+
+  <!-- NOTIFICATION PANEL -->
+  <section
+    id="notification-panel"
+    class="notification-panel"
+    aria-label="VELTRON Notifications"
+    hidden
   >
 
-    <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
+    <div class="notification-panel-header">
 
-    <path d="M10 21h4"/>
+      <div>
+        <h2>Notifications</h2>
+        <p>Latest updates from VELTRON</p>
+      </div>
 
-  </svg>
+      <button
+        id="notification-close"
+        class="notification-close"
+        type="button"
+        aria-label="Close notifications"
+      >
+        ×
+      </button>
 
-  <span class="notification-count" hidden>0</span>
+    </div>
 
-</button>
+    <!-- NOTIFICATION CARDS -->
+    <div
+      id="notification-list"
+      class="notification-list"
+      aria-live="polite"
+    ></div>
 
+    <div class="notification-panel-footer">
+      <span id="notification-summary">
+        Loading notifications...
+      </span>
+    </div>
+
+  </section>
+
+</div>
 <!-- MOBILE MENU -->
 
 <button
