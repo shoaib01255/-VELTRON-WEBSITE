@@ -343,9 +343,32 @@ document.addEventListener('DOMContentLoaded', () => {
   }, 60000);
 
   // =====================================
-  // INITIAL LOAD
-  // =====================================
+// INITIAL LOAD / RETURN FROM DETAILS
+// =====================================
+
+const pageParams = new URLSearchParams(
+  window.location.search
+);
+
+const returnToNotifications =
+  pageParams.get('showNotifications') === '1';
+
+if (returnToNotifications) {
+  panel.hidden = false;
+
+  bell.setAttribute(
+    'aria-expanded',
+    'true'
+  );
 
   loadNotifications();
 
-});
+  window.history.replaceState(
+    {},
+    '',
+    window.location.pathname + '#notifications'
+  );
+
+} else {
+  loadNotifications();
+}
