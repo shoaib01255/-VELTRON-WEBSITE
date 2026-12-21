@@ -1,4 +1,5 @@
 import { hashPassword } from "../../_shared/password.js";
+
 function jsonResponse(data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
@@ -23,7 +24,10 @@ export async function onRequestPost({ request, env }) {
   let email = "";
 
   try {
-    // Database and secret configuration
+    // =====================================
+    // DATABASE AND SECRET CONFIGURATION
+    // =====================================
+
     if (!env.DB) {
       return errorResponse(
         "SERVICE_UNAVAILABLE",
@@ -43,7 +47,10 @@ export async function onRequestPost({ request, env }) {
       );
     }
 
-    // Same-origin protection
+    // =====================================
+    // SAME-ORIGIN PROTECTION
+    // =====================================
+
     const expectedOrigin = new URL(request.url).origin;
     const origin = request.headers.get("Origin");
     const fetchSite = request.headers.get("Sec-Fetch-Site");
@@ -59,7 +66,10 @@ export async function onRequestPost({ request, env }) {
       );
     }
 
-    // JSON content only
+    // =====================================
+    // JSON CONTENT VALIDATION
+    // =====================================
+
     const contentType = request.headers.get("Content-Type") || "";
 
     if (!contentType.toLowerCase().startsWith("application/json")) {
@@ -70,7 +80,10 @@ export async function onRequestPost({ request, env }) {
       );
     }
 
-    // Request size limit
+    // =====================================
+    // REQUEST SIZE LIMIT
+    // =====================================
+
     const rawBody = await request.text();
 
     if (new TextEncoder().encode(rawBody).length > 8192) {
@@ -114,7 +127,31 @@ export async function onRequestPost({ request, env }) {
       );
     }
 
-    // Normalize information
+    // =====================================
+    // NOTIFICATION CONSENT VALIDATION
+    // =====================================
+
+    if (
+      data.notificationConsent !== undefined &&
+      typeof data.notificationConsent !== "boolean"
+    ) {
+      return errorResponse(
+        "VALIDATION_ERROR",
+        "Invalid notification consent value.",
+        400
+      );
+    }
+
+    // Consent must be explicitly true.
+    // Missing or false means no consent.
+
+    const notificationConsent =
+      data.notificationConsent === true ? 1 : 0;
+
+    // =====================================
+    // NORMALIZE INFORMATION
+    // =====================================
+
     const fullName = data.fullName
       .normalize("NFC")
       .trim()
@@ -125,7 +162,10 @@ export async function onRequestPost({ request, env }) {
 
     const password = data.password;
 
-    // Validate full name
+    // =====================================
+    // VALIDATE FULL NAME
+    // =====================================
+
     const nameLength = Array.from(fullName).length;
 
     if (
@@ -140,7 +180,10 @@ export async function onRequestPost({ request, env }) {
       );
     }
 
-    // Validate username
+    // =====================================
+    // VALIDATE USERNAME
+    // =====================================
+
     if (!/^[A-Za-z0-9_]{3,24}$/.test(username)) {
       return errorResponse(
         "VALIDATION_ERROR",
@@ -149,7 +192,10 @@ export async function onRequestPost({ request, env }) {
       );
     }
 
-    // Validate email
+    // =====================================
+    // VALIDATE EMAIL
+    // =====================================
+
     if (
       email.length > 254 ||
       !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)
@@ -161,8 +207,12 @@ export async function onRequestPost({ request, env }) {
       );
     }
 
-    // Validate password
+    // =====================================
+    // VALIDATE PASSWORD
+    // =====================================
+
     const passwordLength = Array.from(password).length;
+
     const passwordBytes =
       new TextEncoder().encode(password).length;
 
@@ -178,7 +228,10 @@ export async function onRequestPost({ request, env }) {
       );
     }
 
-    // Require terms acceptance
+    // =====================================
+    // REQUIRE TERMS ACCEPTANCE
+    // =====================================
+
     if (data.termsAccepted !== true) {
       return errorResponse(
         "TERMS_REQUIRED",
@@ -187,7 +240,10 @@ export async function onRequestPost({ request, env }) {
       );
     }
 
-    // Check existing username
+    // =====================================
+    // CHECK EXISTING USERNAME
+    // =====================================
+
     const existingUsername = await env.DB
       .prepare(
         "SELECT id FROM public_users WHERE username = ? LIMIT 1"
@@ -203,7 +259,10 @@ export async function onRequestPost({ request, env }) {
       );
     }
 
-    // Check existing email
+    // =====================================
+    // CHECK EXISTING EMAIL
+    // =====================================
+
     const existingEmail = await env.DB
       .prepare(
         "SELECT id FROM public_users WHERE email = ? LIMIT 1"
@@ -214,12 +273,15 @@ export async function onRequestPost({ request, env }) {
     if (existingEmail) {
       return errorResponse(
         "EMAIL_TAKEN",
-        "This email is already registered.",
+        "This email address is already registered.",
         409
       );
     }
 
-    // Hash password
+    // =====================================
+    // HASH PASSWORD
+    // =====================================
+
     const passwordHash = await hashPassword(
       password,
       env.PASSWORD_PEPPER
@@ -227,9 +289,13 @@ export async function onRequestPost({ request, env }) {
 
     const userId = crypto.randomUUID();
     const activityId = crypto.randomUUID();
+
     const now = new Date().toISOString();
 
-    // Insert user
+    // =====================================
+    // INSERT USER WITH NOTIFICATION CONSENT
+    // =====================================
+
     const insertUser = env.DB
       .prepare(`
         INSERT INTO public_users (
@@ -240,9 +306,10 @@ export async function onRequestPost({ request, env }) {
           password_hash,
           terms_accepted_at,
           created_at,
-          status
+          status,
+          notification_consent
         )
-        VALUES (?, ?, ?, ?, ?, ?, ?, 'active')
+        VALUES (?, ?, ?, ?, ?, ?, ?, 'active', ?)
       `)
       .bind(
         userId,
@@ -251,10 +318,14 @@ export async function onRequestPost({ request, env }) {
         email,
         passwordHash,
         now,
-        now
+        now,
+        notificationConsent
       );
 
-    // Insert registration history
+    // =====================================
+    // INSERT REGISTRATION HISTORY
+    // =====================================
+
     const insertActivity = env.DB
       .prepare(`
         INSERT INTO public_user_activity (
@@ -271,21 +342,32 @@ export async function onRequestPost({ request, env }) {
         now
       );
 
-    // Execute both operations atomically
+    // =====================================
+    // EXECUTE BOTH OPERATIONS ATOMICALLY
+    // =====================================
+
     await env.DB.batch([
       insertUser,
       insertActivity
     ]);
 
+    // =====================================
+    // REGISTRATION SUCCESS
+    // =====================================
+
     return jsonResponse({
       ok: true,
-      message: "Account created successfully."
+      message: "Account created successfully.",
+      notificationConsent: notificationConsent === 1
     }, 201);
 
   } catch (error) {
     const message = String(error?.message || "");
 
-    // Handle simultaneous duplicate requests
+    // =====================================
+    // HANDLE DUPLICATE USERNAME
+    // =====================================
+
     if (message.includes("public_users.username")) {
       return errorResponse(
         "USERNAME_TAKEN",
@@ -294,10 +376,14 @@ export async function onRequestPost({ request, env }) {
       );
     }
 
+    // =====================================
+    // HANDLE DUPLICATE EMAIL
+    // =====================================
+
     if (message.includes("public_users.email")) {
       return errorResponse(
         "EMAIL_TAKEN",
-        "This email is already registered.",
+        "This email address is already registered.",
         409
       );
     }
