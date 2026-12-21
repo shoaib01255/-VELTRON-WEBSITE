@@ -1,4 +1,3 @@
-
 import { verifyPassword } from "../../_shared/password.js";
 
 const SESSION_COOKIE = "__Host-veltron_session";
