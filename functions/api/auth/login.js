@@ -393,10 +393,12 @@ FROM public_users
       `Max-Age=${SESSION_DURATION}`
     ].join("; ");
 
-    return jsonResponse({
-      ok: true,
-      message: "Login successful."
-    }, 200, cookie);
+return jsonResponse({
+  ok: true,
+  message: "Login successful.",
+  notificationConsent:
+    user.notification_consent === 1
+}, 200, cookie);
 
   } catch (error) {
     console.error("Login API error:", error);
