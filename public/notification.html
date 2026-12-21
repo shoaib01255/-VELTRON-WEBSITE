@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#070b16">
+
+  <meta
+    name="description"
+    content="Read official VELTRON notifications and project announcements."
+  >
+
+  <title>Notification Details | VELTRON</title>
+
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/notifications.css">
+
+  <link
+    rel="icon"
+    type="image/png"
+    href="assets/images/favicon.png"
+  >
+</head>
+
+<body class="notification-details-page">
+
+  <!-- HEADER -->
+  <header class="notification-page-header">
+    <div class="container notification-page-nav">
+
+      <a class="brand" href="home.html">
+        <img
+          class="brand-logo"
+          src="assets/images/veltron-logo-4k.png"
+          alt="VELTRON logo"
+        >
+        <span>VELTRON</span>
+      </a>
+
+      <a class="btn ghost" href="home.html">
+        Home →
+      </a>
+
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="container notification-details-main">
+
+    <a
+      id="back-to-notifications"
+      class="notification-back"
+      href="home.html?showNotifications=1#notifications"
+    >
+      ← Back to Notifications
+    </a>
+
+    <!-- NOTIFICATION DETAILS -->
+    <section
+      id="notification-details-content"
+      class="notification-details-card"
+      aria-live="polite"
+    >
+
+      <div class="notification-details-state">
+        Loading notification...
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="welcome-footer">
+    © 2026 VELTRON. All rights reserved.
+  </footer>
+
+  <!-- JAVASCRIPT -->
+  <script src="assets/js/notification-details.js" defer></script>
+
+</body>
+</html>
