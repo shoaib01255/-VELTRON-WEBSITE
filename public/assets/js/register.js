@@ -2,7 +2,7 @@
   "use strict";
 
   // =====================================
-  // SELECT FORM ELEMENTS
+  // SELECT REGISTRATION ELEMENTS
   // =====================================
 
   const form = document.getElementById("registration-form");
@@ -20,7 +20,7 @@
   }
 
   // =====================================
-  // MESSAGE HELPER
+  // MESSAGE HELPERS
   // =====================================
 
   function showMessage(message, type) {
@@ -35,26 +35,37 @@
   }
 
   // =====================================
-  // NOTIFICATION PERMISSION STATE
+  // PUSH PERMISSION STATE
   // =====================================
 
-  let permissionRequest = Promise.resolve(false);
+  let permissionPromise = Promise.resolve(false);
+  let permissionAttempt = 0;
+
+  // =====================================
+  // NOTIFICATION CONSENT CHANGE
+  // =====================================
 
   if (notificationConsent) {
     notificationConsent.addEventListener("change", () => {
 
+      const currentAttempt = ++permissionAttempt;
+
       // User disabled notification consent.
       if (!notificationConsent.checked) {
-        permissionRequest = Promise.resolve(false);
+
+        permissionPromise = Promise.resolve(false);
+
         showPermissionMessage("");
+
         return;
       }
 
-      // Check secure context.
+      // Check HTTPS.
       if (!window.isSecureContext) {
+
         notificationConsent.checked = false;
 
-        permissionRequest = Promise.resolve(false);
+        permissionPromise = Promise.resolve(false);
 
         showPermissionMessage(
           "Notifications require a secure HTTPS connection."
@@ -64,61 +75,124 @@
       }
 
       // Check browser support.
-      if (!("Notification" in window)) {
+      if (!window.VELTRON_PUSH?.isSupported()) {
+
         notificationConsent.checked = false;
 
-        permissionRequest = Promise.resolve(false);
+        permissionPromise = Promise.resolve(false);
 
         showPermissionMessage(
-          "Notifications are not supported by this browser."
+          "Push notifications are not supported by this browser."
         );
 
         return;
       }
 
-      // Request browser permission.
-      permissionRequest = (async () => {
+      // =====================================
+      // REQUEST BROWSER PERMISSION
+      // =====================================
+
+      permissionPromise = (async () => {
+
         try {
+
           let permission = Notification.permission;
 
           if (permission === "default") {
             permission = await Notification.requestPermission();
           }
 
-          if (permission === "granted") {
-            showPermissionMessage(
-              "VELTRON notification permission granted."
-            );
-
-            return true;
+          // Ignore outdated permission attempts.
+          if (currentAttempt !== permissionAttempt) {
+            return false;
           }
 
-          notificationConsent.checked = false;
+          if (permission !== "granted") {
+
+            notificationConsent.checked = false;
+
+            showPermissionMessage(
+              "Notification permission was not granted. You can still register."
+            );
+
+            return false;
+          }
 
           showPermissionMessage(
-            "Notification permission was not granted. You can still register."
+            "Permission granted. Preparing VELTRON notifications..."
           );
 
-          return false;
+          // =====================================
+          // CREATE LOCAL PUSH SUBSCRIPTION
+          // =====================================
+
+          try {
+
+            const subscription =
+              await window.VELTRON_PUSH.createSubscription();
+
+            // Ignore outdated attempts.
+            if (currentAttempt !== permissionAttempt) {
+
+              await window.VELTRON_PUSH
+                .removeSubscription()
+                .catch(() => {});
+
+              return false;
+            }
+
+            if (!subscription) {
+              throw new Error(
+                "Push subscription could not be created."
+              );
+            }
+
+            showPermissionMessage(
+              "VELTRON notifications are enabled on this device. Finish registration and log in to connect your account."
+            );
+
+          } catch (error) {
+
+            // Permission is still valid.
+            // Subscription can be retried after configuration.
+
+            console.warn(
+              "VELTRON Push setup:",
+              error
+            );
+
+            showPermissionMessage(
+              "Browser permission granted. Device setup will be completed when Push configuration is ready."
+            );
+          }
+
+          return true;
 
         } catch (error) {
-          notificationConsent.checked = false;
 
-          showPermissionMessage(
-            "Unable to enable notifications in this browser."
-          );
+          if (currentAttempt === permissionAttempt) {
+
+            notificationConsent.checked = false;
+
+            showPermissionMessage(
+              "Unable to enable notifications in this browser."
+            );
+          }
 
           return false;
         }
+
       })();
+
     });
   }
 
   // =====================================
-  // REGISTRATION FORM
+  // REGISTRATION FORM SUBMISSION
   // =====================================
 
   form.addEventListener("submit", async (event) => {
+
     event.preventDefault();
 
     statusBox.textContent = "";
@@ -155,7 +229,12 @@
     // =====================================
 
     if (password !== confirmPassword) {
-      showMessage("Passwords do not match.", "error");
+
+      showMessage(
+        "Passwords do not match.",
+        "error"
+      );
+
       return;
     }
 
@@ -164,6 +243,7 @@
     // =====================================
 
     if (!termsAccepted) {
+
       showMessage(
         "Please accept the terms before registering.",
         "error"
@@ -173,27 +253,15 @@
     }
 
     // =====================================
-    // WAIT FOR NOTIFICATION PERMISSION
+    // WAIT FOR PERMISSION REQUEST
     // =====================================
 
     if (notificationConsent?.checked) {
-      const permissionGranted = await permissionRequest;
-
-      if (
-        !permissionGranted ||
-        !("Notification" in window) ||
-        Notification.permission !== "granted"
-      ) {
-        notificationConsent.checked = false;
-
-        showPermissionMessage(
-          "Browser notification permission is unavailable. You can still register."
-        );
-      }
+      await permissionPromise;
     }
 
     // =====================================
-    // DETERMINE USER CONSENT
+    // DETERMINE EXPLICIT CONSENT
     // =====================================
 
     const wantsNotifications = Boolean(
@@ -217,6 +285,7 @@
       // =====================================
 
       const response = await fetch("/api/auth/register", {
+
         method: "POST",
 
         headers: {
@@ -233,6 +302,7 @@
           termsAccepted: true,
           notificationConsent: wantsNotifications
         })
+
       });
 
       // =====================================
@@ -250,7 +320,9 @@
       }
 
       if (!response.ok) {
+
         const errorMessages = {
+
           USERNAME_TAKEN:
             "This username is already registered.",
 
@@ -262,6 +334,7 @@
 
           RATE_LIMITED:
             "Too many attempts. Please try again later."
+
         };
 
         const message =
@@ -270,6 +343,7 @@
           "Registration failed. Please try again.";
 
         showMessage(message, "error");
+
         return;
       }
 
@@ -282,24 +356,25 @@
         "success"
       );
 
-      showPermissionMessage(
-        wantsNotifications
-          ? "Notification consent saved successfully."
-          : ""
-      );
-
       form.reset();
 
+      permissionPromise = Promise.resolve(false);
+
     } catch (error) {
+
       showMessage(
         "Registration service is unavailable. Please try again later.",
         "error"
       );
 
     } finally {
+
       submitButton.disabled = false;
+
       submitButton.textContent = "Create Account";
+
     }
+
   });
 
 })();
